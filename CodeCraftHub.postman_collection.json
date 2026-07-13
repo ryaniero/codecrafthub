@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "CodeCraftHub API",
+    "description": "CRUD endpoints for the CodeCraftHub courses API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Add a Course",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Python Basics\",\n  \"description\": \"Learn Python fundamentals\",\n  \"target_date\": \"2025-12-31\",\n  \"status\": \"Not Started\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/courses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses"]
+        }
+      }
+    },
+    {
+      "name": "Get Course Statistics",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/courses/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses", "stats"]
+        }
+      }
+    },
+    {
+      "name": "Get All Courses",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/courses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses"]
+        }
+      }
+    },
+    {
+      "name": "Get Specific Course",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/courses/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses", "1"]
+        }
+      }
+    },
+    {
+      "name": "Update Course",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Progress\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/courses/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses", "1"]
+        }
+      }
+    },
+    {
+      "name": "Delete Course",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/courses/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses", "1"]
+        }
+      }
+    },
+    {
+      "name": "Error - Missing Required Fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Incomplete Course\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/courses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses"]
+        }
+      }
+    },
+    {
+      "name": "Error - Invalid Status Value",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Course\",\n  \"description\": \"Test\",\n  \"target_date\": \"2025-12-31\",\n  \"status\": \"Invalid Status\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/courses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses"]
+        }
+      }
+    },
+    {
+      "name": "Error - Course Not Found",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/courses/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "courses", "999"]
+        }
+      }
+    }
+  ]
+}
