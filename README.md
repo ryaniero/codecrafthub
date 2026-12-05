@@ -83,7 +83,7 @@ pip --version
    pip install -r requirements.txt
    ```
 
-   This installs Flask, the only external package this project needs.
+   This installs Flask and Werkzeug (the library Flask is built on), at the versions listed in `requirements.txt`.
 
 That's it — you're ready to run the app.
 
@@ -105,7 +105,7 @@ Data will be stored in: C:\path\to\your\project\courses.json
 API will be available at: http://localhost:5000
 ```
 
-The API is now running at **http://localhost:5000**. Leave this terminal window open while you use the API — closing it stops the server.
+The API is now running at **http://localhost:5000**, and only your own computer can reach it. Leave this terminal window open while you use the API — closing it stops the server.
 
 To stop the server at any time, press `Ctrl+C` in the terminal.
 
@@ -343,6 +343,9 @@ curl http://localhost:5000/api/courses/stats
 | Invalid `status` value | 400 | `"Status must be one of: Not Started, In Progress, Completed"` |
 | Invalid `target_date` format | 400 | `"target_date must be in YYYY-MM-DD format"` |
 | Request body isn't valid JSON | 400 | `"Request body must be valid JSON"` |
+| Request body isn't a JSON object | 400 | `"Request body must be a JSON object"` |
+| `name` or `description` is blank or not text on update | 400 | `"name must be a non-empty string"` |
+| `courses.json` is damaged | 500 | `"courses.json is not valid JSON"` |
 | Course doesn't exist | 404 | `"Course not found"` |
 | Unknown route | 404 | `"Endpoint not found"` |
 | Something went wrong on the server | 500 | `"Internal server error"` |
@@ -366,13 +369,20 @@ Use the provided `curl` commands or import the Postman collection to test all en
 **Problem:** `"Port already in use"`
 **Solution:** Stop other applications using port 5000, or change the port in `app.py`
 
+**Problem:** `"courses.json is not valid JSON"`
+**Solution:** Fix the file by hand. If you don't need the data, delete it and the app will create a new empty one
+
 ---
 
 ## Project Structure
 
 ```
 codecrafthub/
-├── app.py           # Main Flask application
-├── courses.json     # Data storage (auto-created)
-└── requirements.txt # Dependencies
+├── app.py                               # Main Flask application
+├── courses.json                         # Data storage (auto-created)
+├── requirements.txt                     # Dependencies
+├── README.md                            # This file
+├── API_TESTS.md                         # curl test cases
+├── CodeCraftHub.postman_collection.json # Postman requests
+└── .gitignore                           # Files Git should not track
 ```

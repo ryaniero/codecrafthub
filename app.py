@@ -9,20 +9,30 @@ app = Flask(__name__)
 DATA_FILE = 'courses.json'
 VALID_STATUSES = ['Not Started', 'In Progress', 'Completed']
 
-# Helper function to load courses from JSON file
-def load_courses():
-    if not os.path.exists(DATA_FILE):
-        with open(DATA_FILE, 'w') as f:
-            json.dump([], f)
-        return []
+# Raised when courses.json can't be read or doesn't hold a list of courses
+class DataFileError(Exception):
+    pass
 
+# Helper function to load courses from JSON file
+# We raise an error for a damaged file instead of returning an empty list,
+# because saving after an "empty" read would overwrite the existing data.
+def load_courses():
     try:
+        if not os.path.exists(DATA_FILE):
+            with open(DATA_FILE, 'w') as f:
+                json.dump([], f)
+            return []
+
         with open(DATA_FILE, 'r') as f:
-            return json.load(f)
-    except json.JSONDecodeError:
-        return []
+            courses = json.load(f)
     except OSError:
-        return []
+        raise DataFileError('Failed to access courses.json')
+    except ValueError:
+        raise DataFileError('courses.json is not valid JSON')
+
+    if not isinstance(courses, list):
+        raise DataFileError('courses.json must contain a list of courses')
+    return courses
 
 # Helper function to save courses to JSON file
 def save_courses(courses):
@@ -46,6 +56,10 @@ def is_valid_date(date_string):
         return True
     except (ValueError, TypeError):
         return False
+
+# Check that a value is text with something other than spaces in it
+def is_non_empty_string(value):
+    return isinstance(value, str) and value.strip() != ''
 
 # GET all courses
 @app.route('/api/courses', methods=['GET'])
@@ -96,13 +110,28 @@ def add_course():
             'error': 'Request body must be valid JSON'
         }), 400
 
+    # The body must be an object like {...}, not a number, string or list
+    if not isinstance(data, dict):
+        return jsonify({
+            'success': False,
+            'error': 'Request body must be a JSON object'
+        }), 400
+
     # Validate required fields
     required_fields = ['name', 'description', 'target_date', 'status']
     for field in required_fields:
-        if field not in data or not str(data[field]).strip():
+        if data.get(field) is None or not str(data[field]).strip():
             return jsonify({
                 'success': False,
                 'error': f'Missing required field: {field}'
+            }), 400
+
+    # name and description must be text
+    for field in ['name', 'description']:
+        if not is_non_empty_string(data[field]):
+            return jsonify({
+                'success': False,
+                'error': f'{field} must be a non-empty string'
             }), 400
 
     # Validate target_date format
@@ -155,12 +184,27 @@ def update_course(course_id):
             'error': 'Request body must be valid JSON'
         }), 400
 
+    # The body must be an object like {...}, not a number, string or list
+    if not isinstance(data, dict):
+        return jsonify({
+            'success': False,
+            'error': 'Request body must be a JSON object'
+        }), 400
+
     courses = load_courses()
 
     course_index = next((i for i, c in enumerate(courses) if c['id'] == course_id), None)
 
     if course_index is None:
         return jsonify({'success': False, 'error': 'Course not found'}), 404
+
+    # name and description can't be blanked out if provided
+    for field in ['name', 'description']:
+        if field in data and not is_non_empty_string(data[field]):
+            return jsonify({
+                'success': False,
+                'error': f'{field} must be a non-empty string'
+            }), 400
 
     # Validate target_date format if provided
     if 'target_date' in data and not is_valid_date(data['target_date']):
@@ -222,6 +266,11 @@ def delete_course(course_id):
         'deleted_course': deleted_course
     }), 200
 
+# Handle problems reading courses.json
+@app.errorhandler(DataFileError)
+def handle_data_file_error(e):
+    return jsonify({'success': False, 'error': str(e)}), 500
+
 # Handle 404 errors for unknown routes
 @app.errorhandler(404)
 def handle_404(e):
@@ -236,4 +285,5 @@ if __name__ == '__main__':
     print("CodeCraftHub API is starting...")
     print(f"Data will be stored in: {os.path.abspath(DATA_FILE)}")
     print("API will be available at: http://localhost:5000")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # 127.0.0.1 keeps the server (and its debugger) reachable only from this computer
+    app.run(debug=True, host='127.0.0.1', port=5000)
